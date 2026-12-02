@@ -84,6 +84,9 @@ inspecto:
     # answer within the timeout the client gets an empty list, never an error (ml.yaml, T-604).
     url: ${CORE_ML_URL:http://127.0.0.1:8084}
     timeout: 3s
+  repair-estimate:
+    # Optional local CSV mounted read-only. Blank leaves prices unavailable.
+    price-file: ${CORE_REPAIR_PRICE_FILE:}
   outbox:
     # Background delivery of clean-up jobs (ADR-018); switched off in tests that drive it directly.
     enabled: true
