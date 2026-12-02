@@ -32,7 +32,7 @@ dependencies {
     implementation("org.springframework.security:spring-security-oauth2-jose")
     implementation("tools.jackson.dataformat:jackson-dataformat-csv")
     // Argon2 password hashing in Spring Security needs Bouncy Castle.
-    implementation("org.bouncycastle:bcprov-jdk18on:1.86")
+    implementation("org.bouncycastle:bcprov-jdk18on:1.87")
     implementation("org.flywaydb:flyway-database-postgresql")
     runtimeOnly("org.postgresql:postgresql")
 
