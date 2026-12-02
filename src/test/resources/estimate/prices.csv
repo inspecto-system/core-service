@@ -1,0 +1,13 @@
+city,offer,code,unit,low,high,source,observed_on,valid_until,package_capacity,consumption,max_depth_mm,roll_width_mm,roll_length_mm
+Воронеж,work,plaster_prepare,m2,12500,12500,Test rate,2020-01-01,2099-12-31,,,,,
+Воронеж,work,plaster_fill,m2,12500,12500,Test rate,2020-01-01,2099-12-31,,,,,
+Воронеж,work,plaster_finish,m2,300,300,Test rate,2020-01-01,2099-12-31,,,,,
+Воронеж,work,wallpaper_remove,m2,70,70,Test rate,2020-01-01,2099-12-31,,,,,
+Воронеж,work,wallpaper_hang_plain,m2,210,210,Test rate,2020-01-01,2099-12-31,,,,,
+Воронеж,work,wallpaper_hang_matched,m2,310,310,Test rate,2020-01-01,2099-12-31,,,,,
+Воронеж,work,minimum_order,order,1500,1500,Test minimum,2020-01-01,2099-12-31,,,,,
+Воронеж,work,visit,visit,0,0,Test visit,2020-01-01,2099-12-31,,,,,
+Воронеж,materials,filler,pack,330,340,Test product,2020-01-01,2099-12-31,5,1,15,,
+Воронеж,materials,wallpaper,roll,2480,2480,Test product,2020-01-01,2099-12-31,,,,1060,10050
+Воронеж,materials,glue,pack,199,199,Test product,2020-01-01,2099-12-31,36,,,,
+Липецк,work,plaster_prepare,m2,12500,12500,Expired test rate,2020-01-01,2020-12-31,,,,,

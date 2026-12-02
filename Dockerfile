@@ -11,6 +11,7 @@ RUN ./gradlew --no-daemon --quiet bootJar && cp build/libs/*.jar /src/app.jar
 
 # Stage 2: JRE only, no build tools, runs as an unprivileged user (SECURITY.md §1).
 FROM eclipse-temurin:21.0.13_9-jre-alpine
+RUN apk upgrade --no-cache
 RUN addgroup -S -g 10001 inspecto && adduser -S -u 10001 -G inspecto -h /app inspecto
 WORKDIR /app
 COPY --from=build --chown=10001:10001 /src/app.jar app.jar
