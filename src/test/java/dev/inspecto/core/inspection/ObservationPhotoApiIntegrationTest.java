@@ -40,7 +40,7 @@ import org.springframework.test.web.servlet.ResultActions;
 @ActiveProfiles("test")
 class ObservationPhotoApiIntegrationTest {
 
-  private static final int MAX_PHOTOS = 2;
+  private static final int MAX_PHOTOS = 5;
   private static final FakeMedia MEDIA = FakeMedia.start();
 
   @Autowired private MockMvc mockMvc;
