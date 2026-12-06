@@ -90,13 +90,38 @@ public class ObservationPhotoService {
   public void detach(UUID observationId, UUID userId, UUID photoId) {
     DefectObservation observation = access.ownedObservation(observationId, userId);
     access.inspectionForShare(observation.getInspectionId()).requireNotCompleted();
-    ObservationPhoto link =
-        photos
-            .findByPhotoId(photoId)
-            .filter(p -> p.getObservationId().equals(observationId))
-            .orElseThrow(() -> InspectionAccess.notFound("Photo not found"));
+    ObservationPhoto link = linkedPhotoForUpdate(observationId, photoId);
     photos.delete(link);
     outbox.enqueue(OutboxEventType.DELETE_PHOTO, Map.of("photoId", photoId.toString()));
+  }
+
+  /** Records the owner's approval for one attached photo and its current defect category. */
+  @Transactional
+  public void confirmTrainingLabel(UUID observationId, UUID photoId, UUID userId, UUID categoryId) {
+    DefectObservation observation = access.ownedObservation(observationId, userId);
+    ObservationPhoto photo = linkedPhotoForUpdate(observationId, photoId);
+    UUID currentCategory =
+        access.ownedDefect(observation.getDefectId(), userId).fields().categoryId();
+    if (!categoryId.equals(currentCategory)) {
+      throw new ApiException(
+          ErrorCode.VALIDATION_ERROR,
+          "Request contains invalid fields",
+          List.of(new FieldViolation("categoryId", "CATEGORY_MISMATCH")));
+    }
+    photo.confirmTrainingCategory(categoryId, clock.instant());
+  }
+
+  /** Removes approval without changing the observation or deleting the attached photo. */
+  @Transactional
+  public void revokeTrainingLabel(UUID observationId, UUID photoId, UUID userId) {
+    access.ownedObservation(observationId, userId);
+    linkedPhotoForUpdate(observationId, photoId).revokeTrainingCategory();
+  }
+
+  private ObservationPhoto linkedPhotoForUpdate(UUID observationId, UUID photoId) {
+    return photos
+        .findByObservationIdAndPhotoId(observationId, photoId)
+        .orElseThrow(() -> InspectionAccess.notFound("Photo not found"));
   }
 
   private static ObservationPhoto sameObservation(ObservationPhoto link, UUID observationId) {

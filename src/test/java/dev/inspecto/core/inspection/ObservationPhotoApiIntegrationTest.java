@@ -6,6 +6,7 @@ import static org.hamcrest.Matchers.contains;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -203,6 +204,46 @@ class ObservationPhotoApiIntegrationTest {
   }
 
   @Test
+  void shouldSaveAndRevokeExplicitTrainingLabelAfterCompletion() throws Exception {
+    UUID photo = MEDIA.upload(owner, propertyId);
+    String category = api.systemCategory(Fixtures.CRACK);
+    attach(photo, null)
+        .andExpect(status().isCreated())
+        .andExpect(jsonPath("$.trainingCategoryId").doesNotExist());
+    api.send(post("/api/v1/inspections/" + inspectionId + "/complete").content("{\"version\":1}"))
+        .andExpect(status().isOk());
+    String path = trainingLabelPath(photo);
+    for (int attempt = 0; attempt < 2; attempt++) {
+      api.send(put(path).content(categoryBody(category))).andExpect(status().isNoContent());
+    }
+    api.send(get("/api/v1/defects/" + defectId))
+        .andExpect(jsonPath("$.observations[0].photos[0].trainingCategoryId").value(category));
+
+    api.send(delete(path)).andExpect(status().isNoContent());
+    api.send(delete(path)).andExpect(status().isNoContent());
+    api.send(get("/api/v1/defects/" + defectId))
+        .andExpect(jsonPath("$.observations[0].photos[0].photoId").value(photo.toString()))
+        .andExpect(jsonPath("$.observations[0].photos[0].trainingCategoryId").doesNotExist());
+  }
+
+  @Test
+  void shouldRejectIncorrectTrainingLabelsAndLabelingSomeoneElsesPhoto() throws Exception {
+    UUID photo = MEDIA.upload(owner, propertyId);
+    String category = api.systemCategory(Fixtures.CRACK);
+    attach(photo, null).andExpect(status().isCreated());
+    String path = trainingLabelPath(photo);
+    api.send(put(path).content(categoryBody(UUID.randomUUID().toString())))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.errors[0].code").value("CATEGORY_MISMATCH"));
+    api.send(put(trainingLabelPath(UUID.randomUUID())).content(categoryBody(category)))
+        .andExpect(status().isNotFound());
+
+    Fixtures stranger = new Fixtures(mockMvc, ApiUsers.newInspector(mockMvc));
+    stranger.send(put(path).content(categoryBody(category))).andExpect(status().isNotFound());
+    stranger.send(delete(path)).andExpect(status().isNotFound());
+  }
+
+  @Test
   void shouldScheduleDeletionOfPhotosOfDeletedDraft() throws Exception {
     String room = api.room(propertyId.toString(), "Балкон", 2);
     String draft =
@@ -248,6 +289,14 @@ class ObservationPhotoApiIntegrationTest {
 
   private String photoPath(UUID photo) {
     return "/api/v1/observations/" + observationId + "/photos/" + photo;
+  }
+
+  private String trainingLabelPath(UUID photo) {
+    return photoPath(photo) + "/training-label";
+  }
+
+  private static String categoryBody(String category) {
+    return "{\"categoryId\":\"" + category + "\"}";
   }
 
   private static String body(UUID photo, String caption) {
