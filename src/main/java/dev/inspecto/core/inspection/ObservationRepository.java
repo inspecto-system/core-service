@@ -1,10 +1,12 @@
 package dev.inspecto.core.inspection;
 
 import dev.inspecto.core.inspection.DefectRepository.InspectionCount;
+import jakarta.persistence.LockModeType;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -21,6 +23,10 @@ public interface ObservationRepository extends JpaRepository<DefectObservation, 
           where i.id = o.inspectionId and p.id = i.propertyId and p.ownerId = :ownerId)
       """)
   Optional<DefectObservation> findOwned(@Param("id") UUID id, @Param("ownerId") UUID ownerId);
+
+  @Lock(LockModeType.PESSIMISTIC_WRITE)
+  @Query("select o from DefectObservation o where o.id = :id")
+  Optional<DefectObservation> findForUpdate(@Param("id") UUID id);
 
   /**
    * Observations of a defect, the latest inspection first: by inspection date, then by when the

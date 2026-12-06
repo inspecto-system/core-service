@@ -59,6 +59,7 @@ public class ObservationPhotoService {
     DefectObservation observation = access.ownedObservation(observationId, userId);
     Inspection inspection = access.inspectionForShare(observation.getInspectionId());
     inspection.requireNotCompleted();
+    access.lockObservationForPhotoAttachment(observationId);
     Optional<ObservationPhoto> linked = photos.findByPhotoId(request.photoId());
     if (linked.isPresent()) {
       return sameObservation(linked.get(), observationId);
