@@ -1,5 +1,6 @@
 package dev.inspecto.core.inspection;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import dev.inspecto.core.dictionary.ElementGroup;
 import dev.inspecto.core.dictionary.Severity;
 import dev.inspecto.core.inspection.Defect.DefectFields;
@@ -280,14 +281,24 @@ public final class DefectDtos {
   }
 
   /** Photo attached to an observation. */
-  public record ObservationPhotoResponse(UUID photoId, String caption, int sortOrder) {
+  public record ObservationPhotoResponse(
+      UUID photoId,
+      String caption,
+      int sortOrder,
+      @JsonInclude(JsonInclude.Include.NON_NULL) UUID trainingCategoryId) {
 
     /** Maps a link to the response. */
     public static ObservationPhotoResponse of(ObservationPhoto photo) {
       return new ObservationPhotoResponse(
-          photo.getPhotoId(), photo.getCaption(), photo.getSortOrder());
+          photo.getPhotoId(),
+          photo.getCaption(),
+          photo.getSortOrder(),
+          photo.getTrainingCategoryId());
     }
   }
+
+  /** Category the owner has reviewed on a specific attached photo. */
+  public record ConfirmPhotoTrainingLabelRequest(@NotNull UUID categoryId) {}
 
   /** Observation with its photos as returned by the API. */
   public record ObservationResponse(

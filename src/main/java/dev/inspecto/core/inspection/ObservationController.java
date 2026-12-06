@@ -1,6 +1,7 @@
 package dev.inspecto.core.inspection;
 
 import dev.inspecto.core.inspection.DefectDtos.AttachPhotoRequest;
+import dev.inspecto.core.inspection.DefectDtos.ConfirmPhotoTrainingLabelRequest;
 import dev.inspecto.core.inspection.DefectDtos.CreateObservationRequest;
 import dev.inspecto.core.inspection.DefectDtos.ObservationPhotoResponse;
 import dev.inspecto.core.inspection.DefectDtos.ObservationResponse;
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -89,5 +91,26 @@ public class ObservationController {
       @PathVariable UUID observationId,
       @PathVariable UUID photoId) {
     photos.detach(observationId, CurrentUser.id(jwt), photoId);
+  }
+
+  /** Opts an attached photo in to future local training with the current defect category. */
+  @PutMapping("/observations/{observationId}/photos/{photoId}/training-label")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  public void confirmPhotoTrainingLabel(
+      @AuthenticationPrincipal Jwt jwt,
+      @PathVariable UUID observationId,
+      @PathVariable UUID photoId,
+      @Valid @RequestBody ConfirmPhotoTrainingLabelRequest request) {
+    photos.confirmTrainingLabel(observationId, photoId, CurrentUser.id(jwt), request.categoryId());
+  }
+
+  /** Withdraws approval for future local training and leaves the photo in the inspection. */
+  @DeleteMapping("/observations/{observationId}/photos/{photoId}/training-label")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  public void revokePhotoTrainingLabel(
+      @AuthenticationPrincipal Jwt jwt,
+      @PathVariable UUID observationId,
+      @PathVariable UUID photoId) {
+    photos.revokeTrainingLabel(observationId, photoId, CurrentUser.id(jwt));
   }
 }
