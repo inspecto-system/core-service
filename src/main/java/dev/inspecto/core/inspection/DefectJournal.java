@@ -92,6 +92,11 @@ public class DefectJournal {
     return saved;
   }
 
+  /** Saves the confirmed plan and returns the observation with all its photos. */
+  public ObservationView saveRepairPlan(DefectObservation observation) {
+    return withPhotos(List.of(observations.saveAndFlush(observation))).getFirst();
+  }
+
   /**
    * Recomputes the status of every defect observed in an inspection whose date changed, since the
    * order of inspections may have changed.

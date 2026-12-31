@@ -59,6 +59,19 @@ public class RepairEstimateService {
     return quote.result(request.scenario());
   }
 
+  /** Creates an estimate for a confirmed plan in the property city. */
+  @Transactional(readOnly = true)
+  public Estimate calculateForProperty(
+      UUID defectId, UUID userId, String propertyCity, Request request) {
+    if (propertyCity == null
+        || !RepairPriceCatalog.cityKey(propertyCity)
+            .equals(RepairPriceCatalog.cityKey(request.city()))) {
+      throw new ApiException(
+          ErrorCode.VALIDATION_ERROR, "Estimate city must match the property city");
+    }
+    return calculate(defectId, userId, request);
+  }
+
   private void requireScenario(Defect defect, Scenario scenario) {
     if (defect.getElementGroup() != ElementGroup.WALLS) {
       throw new ApiException(ErrorCode.VALIDATION_ERROR, "Repair estimate requires a wall defect");

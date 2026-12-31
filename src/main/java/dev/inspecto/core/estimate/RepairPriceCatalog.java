@@ -77,7 +77,7 @@ public final class RepairPriceCatalog {
       value = "SECUNI",
       justification =
           "NFC and locale-independent case folding match city labels for price lookup, not resource access.")
-  private static String cityKey(String city) {
+  static String cityKey(String city) {
     return Normalizer.normalize(city.strip(), Normalizer.Form.NFC).toLowerCase(Locale.ROOT);
   }
 

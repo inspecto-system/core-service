@@ -1,5 +1,6 @@
 package dev.inspecto.core.inspection;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import dev.inspecto.core.dictionary.ElementGroup;
 import dev.inspecto.core.dictionary.Severity;
 import dev.inspecto.core.inspection.Defect.DefectFields;
@@ -300,6 +301,7 @@ public final class DefectDtos {
       String comment,
       UUID observedBy,
       List<ObservationPhotoResponse> photos,
+      @JsonInclude(JsonInclude.Include.NON_NULL) ObservationRepairPlan repairPlan,
       Instant createdAt,
       long version) {
 
@@ -325,6 +327,7 @@ public final class DefectDtos {
           entry.comment(),
           observation.getObservedBy(),
           view.photos().stream().map(ObservationPhotoResponse::of).toList(),
+          observation.getRepairPlan(),
           observation.getCreatedAt(),
           observation.getVersion());
     }
@@ -341,6 +344,7 @@ public final class DefectDtos {
       String comment,
       UUID observedBy,
       List<ObservationPhotoResponse> photos,
+      @JsonInclude(JsonInclude.Include.NON_NULL) ObservationRepairPlan repairPlan,
       Instant createdAt,
       long version,
       DefectResponse defect) {
@@ -363,6 +367,7 @@ public final class DefectDtos {
           base.comment(),
           base.observedBy(),
           base.photos(),
+          base.repairPlan(),
           base.createdAt(),
           base.version(),
           DefectResponse.of(observed.defect()));

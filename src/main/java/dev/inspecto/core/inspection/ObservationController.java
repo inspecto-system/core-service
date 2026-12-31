@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -33,11 +34,16 @@ public class ObservationController {
 
   private final ObservationService observations;
   private final ObservationPhotoService photos;
+  private final ObservationRepairPlanService repairPlans;
 
   /** Creates the controller. */
-  public ObservationController(ObservationService observations, ObservationPhotoService photos) {
+  public ObservationController(
+      ObservationService observations,
+      ObservationPhotoService photos,
+      ObservationRepairPlanService repairPlans) {
     this.observations = observations;
     this.photos = photos;
+    this.repairPlans = repairPlans;
   }
 
   /** Defects open before the inspection, to be marked in it. */
@@ -68,6 +74,15 @@ public class ObservationController {
       @Valid @RequestBody UpdateObservationRequest request) {
     ObservationUpdate update = new ObservationUpdate(request::applyTo, request.version());
     return ObservationResponse.of(observations.update(observationId, CurrentUser.id(jwt), update));
+  }
+
+  /** Confirms a repair plan for the open observation. */
+  @PutMapping("/observations/{observationId}/repair-plan")
+  public ObservationResponse confirmRepairPlan(
+      @AuthenticationPrincipal Jwt jwt,
+      @PathVariable UUID observationId,
+      @Valid @RequestBody ObservationRepairPlan.Request request) {
+    return ObservationResponse.of(repairPlans.confirm(observationId, CurrentUser.id(jwt), request));
   }
 
   /** Attaches an uploaded photo to the observation. */
