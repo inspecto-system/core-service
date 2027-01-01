@@ -97,12 +97,12 @@ class MediaClientIntegrationTest {
   void shouldFailWhenMediaCannotBeReached() {
     MediaClient unreachable =
         new MediaClient(
-            tokens, new MediaProperties("http://127.0.0.1:1", Duration.ofSeconds(1), 10), clock);
+            tokens, new MediaProperties("http://127.0.0.1:1", Duration.ofSeconds(1), 5), clock);
 
     assertThatThrownBy(() -> unreachable.metadata(UUID.randomUUID()))
         .isInstanceOf(MediaUnavailableException.class);
     assertThatThrownBy(() -> unreachable.deletePhoto(UUID.randomUUID()))
         .isInstanceOf(MediaUnavailableException.class);
-    assertThat(unreachable.maxPhotosPerObservation()).isEqualTo(10);
+    assertThat(unreachable.maxPhotosPerObservation()).isEqualTo(5);
   }
 }

@@ -32,6 +32,12 @@ public class ObservationPhoto {
   @Column(name = "created_at", nullable = false, updatable = false)
   private Instant createdAt;
 
+  @Column(name = "training_category_id")
+  private UUID trainingCategoryId;
+
+  @Column(name = "training_confirmed_at")
+  private Instant trainingConfirmedAt;
+
   protected ObservationPhoto() {
     // for JPA
   }
@@ -60,6 +66,24 @@ public class ObservationPhoto {
 
   public int getSortOrder() {
     return sortOrder;
+  }
+
+  public UUID getTrainingCategoryId() {
+    return trainingCategoryId;
+  }
+
+  /** Confirms the category at review time, keeping retries for the same label idempotent. */
+  public void confirmTrainingCategory(UUID categoryId, Instant now) {
+    if (!categoryId.equals(trainingCategoryId)) {
+      trainingCategoryId = categoryId;
+      trainingConfirmedAt = now;
+    }
+  }
+
+  /** Withdraws the photo from future local training. */
+  public void revokeTrainingCategory() {
+    trainingCategoryId = null;
+    trainingConfirmedAt = null;
   }
 
   /** Photo, optional caption and position of a new link. */

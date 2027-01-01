@@ -5,7 +5,7 @@ plugins {
     pmd
     id("org.springframework.boot") version "4.1.2"
     id("com.diffplug.spotless") version "8.11.0"
-    id("com.github.spotbugs") version "6.5.13"
+    id("com.github.spotbugs") version "6.5.15"
 }
 
 group = "dev.inspecto"
@@ -32,7 +32,7 @@ dependencies {
     implementation("org.springframework.security:spring-security-oauth2-jose")
     implementation("tools.jackson.dataformat:jackson-dataformat-csv")
     // Argon2 password hashing in Spring Security needs Bouncy Castle.
-    implementation("org.bouncycastle:bcprov-jdk18on:1.86")
+    implementation("org.bouncycastle:bcprov-jdk18on:1.87")
     implementation("org.flywaydb:flyway-database-postgresql")
     runtimeOnly("org.postgresql:postgresql")
 

@@ -1,7 +1,10 @@
 package dev.inspecto.core.media;
 
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import java.time.Duration;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.validation.annotation.Validated;
 
 /**
  * Connection to media-service (prefix {@code inspecto.media}).
@@ -12,4 +15,6 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  *     same value in {@code GET /photos/limits}
  */
 @ConfigurationProperties("inspecto.media")
-public record MediaProperties(String url, Duration timeout, int maxPhotosPerObservation) {}
+@Validated
+public record MediaProperties(
+    String url, Duration timeout, @Min(1) @Max(5) int maxPhotosPerObservation) {}

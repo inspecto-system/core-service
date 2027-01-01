@@ -92,6 +92,11 @@ public class InspectionAccess {
         .orElseThrow(() -> notFound("Observation not found"));
   }
 
+  /** Serializes attachments to an observation whose ownership was checked. */
+  public void lockObservationForPhotoAttachment(UUID observationId) {
+    observations.findForUpdate(observationId).orElseThrow(() -> notFound("Observation not found"));
+  }
+
   /**
    * Inspection of an item the user was already given access to, locked against completion until the
    * end of the transaction. Must be the first load of the inspection in the transaction.
