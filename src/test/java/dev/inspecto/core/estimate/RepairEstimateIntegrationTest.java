@@ -2,10 +2,13 @@ package dev.inspecto.core.estimate;
 
 import static dev.inspecto.core.support.Fixtures.idOf;
 import static org.hamcrest.Matchers.contains;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.jayway.jsonpath.JsonPath;
 import dev.inspecto.core.TestcontainersConfiguration;
 import dev.inspecto.core.support.ApiUsers;
 import dev.inspecto.core.support.Fixtures;
@@ -54,7 +57,13 @@ class RepairEstimateIntegrationTest {
   @BeforeEach
   void openInspection() throws Exception {
     api = new Fixtures(mockMvc, ApiUsers.newInspector(mockMvc));
-    String property = api.property("Квартира");
+    String property =
+        idOf(
+            api.created(
+                "/api/v1/properties",
+                """
+                {"name":"Квартира","type":"APARTMENT","address":"ул. Мира, 5","city":"Воронеж"}
+                """));
     room = api.room(property, "Кухня", 0);
     inspection = api.startedInspection(property, "2026-10-01T09:00:00Z", List.of(room));
   }
@@ -136,6 +145,30 @@ class RepairEstimateIntegrationTest {
     stranger.send(post(path(id)).content(PLASTER)).andExpect(status().isNotFound());
     api.send(post(path(UUID.randomUUID().toString())).content(PLASTER))
         .andExpect(status().isNotFound());
+  }
+
+  @Test
+  void confirmsAndReadsAnEstimateSnapshotForTheObservation() throws Exception {
+    String created = api.defect(inspection, room, api.systemCategory("SPALLING"), "Скол");
+    String observation = JsonPath.read(created, "$.observations[0].id");
+    String endpoint = "/api/v1/observations/" + observation + "/repair-plan";
+    String confirmation =
+        """
+        {"version":0,"details":{"work":["Заделать скол"],"materials":["Шпаклёвка"]},"estimateRequest":
+        """
+            + PLASTER
+            + "}";
+    api.send(put(endpoint).content(confirmation.replace("Воронеж", "Москва")))
+        .andExpect(status().isBadRequest());
+    api.send(put(endpoint).content(confirmation))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.version").value(1))
+        .andExpect(jsonPath("$.repairPlan.estimate.total.low").value("1830.00"));
+    api.send(get("/api/v1/defects/" + idOf(created)))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.observations[0].repairPlan.details.work[0]").value("Заделать скол"))
+        .andExpect(jsonPath("$.observations[0].repairPlan.estimate.total.low").value("1830.00"));
+    api.send(put(endpoint).content(confirmation)).andExpect(status().isConflict());
   }
 
   private String defect(String category) throws Exception {

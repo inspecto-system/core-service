@@ -3,7 +3,7 @@ plugins {
     jacoco
     checkstyle
     pmd
-    id("org.springframework.boot") version "4.1.2"
+    id("org.springframework.boot") version "4.1.3"
     id("com.diffplug.spotless") version "8.11.0"
     id("com.github.spotbugs") version "6.5.15"
 }
@@ -23,6 +23,12 @@ repositories {
 
 dependencies {
     implementation(platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES))
+    constraints {
+        // Keep the embedded Tomcat modules aligned above the affected version in the Boot BOM.
+        implementation("org.apache.tomcat.embed:tomcat-embed-core:11.0.29")
+        implementation("org.apache.tomcat.embed:tomcat-embed-el:11.0.29")
+        implementation("org.apache.tomcat.embed:tomcat-embed-websocket:11.0.29")
+    }
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
     implementation("org.springframework.boot:spring-boot-starter-actuator")
     implementation("org.springframework.boot:spring-boot-starter-validation")

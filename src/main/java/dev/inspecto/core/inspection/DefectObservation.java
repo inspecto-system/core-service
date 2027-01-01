@@ -2,6 +2,7 @@ package dev.inspecto.core.inspection;
 
 import dev.inspecto.core.dictionary.Severity;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -10,6 +11,7 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 import java.time.Instant;
 import java.util.UUID;
+import org.hibernate.annotations.ColumnTransformer;
 
 /**
  * State of a defect in one inspection (ADR-003). A defect has at most one observation per
@@ -51,6 +53,11 @@ public class DefectObservation {
 
   @Version private long version;
 
+  @Convert(converter = ObservationRepairPlanConverter.class)
+  @Column(name = "repair_plan", columnDefinition = "jsonb")
+  @ColumnTransformer(write = "?::jsonb")
+  private ObservationRepairPlan repairPlan;
+
   protected DefectObservation() {
     // for JPA
   }
@@ -77,6 +84,16 @@ public class DefectObservation {
   /** Current status, severity and comment. */
   public ObservationEntry entry() {
     return new ObservationEntry(status, severity, comment);
+  }
+
+  /** Replaces the confirmed plan for this observation. */
+  public void confirmRepairPlan(ObservationRepairPlan plan, Instant now) {
+    repairPlan = plan;
+    updatedAt = now;
+  }
+
+  public ObservationRepairPlan getRepairPlan() {
+    return repairPlan;
   }
 
   public UUID getId() {
