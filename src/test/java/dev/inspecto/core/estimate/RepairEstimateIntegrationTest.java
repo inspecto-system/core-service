@@ -154,9 +154,10 @@ class RepairEstimateIntegrationTest {
     String endpoint = "/api/v1/observations/" + observation + "/repair-plan";
     String confirmation =
         """
-        {"version":0,"details":{"work":["Заделать скол"],"materials":["Шпаклёвка"]},"estimateRequest":%s}
+        {"version":0,"details":{"work":["Заделать скол"],"materials":["Шпаклёвка"]},"estimateRequest":
         """
-            .formatted(PLASTER);
+            + PLASTER
+            + "}";
     api.send(put(endpoint).content(confirmation.replace("Воронеж", "Москва")))
         .andExpect(status().isBadRequest());
     api.send(put(endpoint).content(confirmation))
